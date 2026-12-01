@@ -11,10 +11,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
-public class ModBlocks {
-	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties props) {
+public final class ModBlocks {
+	private ModBlocks() {
+	}
+
+	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
 		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, ExampleMod.id(name));
-		Block block = factory.apply(props.setId(blockKey));
+		Block block = factory.apply(properties.setId(blockKey));
 		Registry.register(BuiltInRegistries.BLOCK, blockKey, block);
 
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, ExampleMod.id(name));
@@ -23,8 +26,8 @@ public class ModBlocks {
 		return block;
 	}
 
-	public static final Block DRAGON_SHULKER = register("dragon_shulker", Block::new,
-			BlockBehaviour.Properties.of().strength(2.0f).sound(SoundType.STONE));
+	public static final Block DRAGON_SHULKER = register("dragon_shulker", DragonShulkerBlock::new,
+			BlockBehaviour.Properties.of().strength(2.0f).sound(SoundType.SHULKER_BOX));
 
 	public static void initialize() {
 	}

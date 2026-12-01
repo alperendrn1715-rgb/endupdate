@@ -1,1 +1,7 @@
-{"variants": {"": {"model": "modid:block/dragon_shulker"}}}
+{
+  "variants": {
+    "": {
+      "model": "modid:block/dragon_shulker"
+    }
+  }
+}
