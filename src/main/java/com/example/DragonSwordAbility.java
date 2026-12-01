@@ -32,7 +32,7 @@ public class DragonSwordAbility {
 			}
 			LAST_USE.put(player.getUUID(), now);
 
-			player.displayClientMessage(Component.literal("Dragon Sword aktif!"), true);
+			player.sendSystemMessage(Component.literal("Dragon Sword aktif!"));
 			return InteractionResult.SUCCESS;
 		});
 	}
