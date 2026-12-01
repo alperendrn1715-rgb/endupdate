@@ -3,21 +3,24 @@ package com.example;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ContainerContents;
-import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
-public class DragonShulkerBlockEntity extends BlockEntity implements Container, net.minecraft.world.MenuProvider {
+public class DragonShulkerBlockEntity extends BlockEntity implements Container, MenuProvider {
 	public static final int CONTAINER_SIZE = 54;
 	private final NonNullList<ItemStack> items = NonNullList.withSize(CONTAINER_SIZE, ItemStack.EMPTY);
 
@@ -26,40 +29,37 @@ public class DragonShulkerBlockEntity extends BlockEntity implements Container, 
 	}
 
 	@Override
-	protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, HolderLookup.Provider registries) {
-		super.saveAdditional(tag, registries);
-		ContainerHelper.saveAllItems(tag, items, registries);
+	protected void saveAdditional(ValueOutput output) {
+		super.saveAdditional(output);
+		ContainerHelper.saveAllItems(output, items);
 	}
 
 	@Override
-	protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, HolderLookup.Provider registries) {
-		super.loadAdditional(tag, registries);
-		ContainerHelper.loadAllItems(tag, items, registries);
+	protected void loadAdditional(ValueInput input) {
+		super.loadAdditional(input);
+		ContainerHelper.loadAllItems(input, items);
 	}
 
 	@Override
 	protected void collectImplicitComponents(DataComponentMap.Builder builder) {
 		super.collectImplicitComponents(builder);
-		builder.set(DataComponents.CONTAINER, ContainerContents.fromItems(items));
+		builder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
 	}
 
 	@Override
 	protected void applyImplicitComponents(BlockEntity.DataComponentInput input) {
 		super.applyImplicitComponents(input);
-		ContainerContents contents = input.get(DataComponents.CONTAINER);
-		if (contents != null) {
-			contents.copyInto(items);
-		}
+		input.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(items);
 	}
 
 	@Override
-	public void removeComponentsFromTag(net.minecraft.nbt.CompoundTag tag) {
-		super.removeComponentsFromTag(tag);
-		ContainerHelper.saveAllItems(tag, NonNullList.withSize(CONTAINER_SIZE, ItemStack.EMPTY), level.registryAccess());
+	public void removeComponentsFromTag(ValueOutput output) {
+		super.removeComponentsFromTag(output);
+		output.discard("Items");
 	}
 
 	public void copyContentsTo(ItemStack stack) {
-		stack.set(DataComponents.CONTAINER, ContainerContents.fromItems(items));
+		stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
 	}
 
 	@Override
@@ -98,21 +98,8 @@ public class DragonShulkerBlockEntity extends BlockEntity implements Container, 
 	}
 
 	@Override
-	public void setChanged() {
-		super.setChanged();
-	}
-
-	@Override
 	public boolean stillValid(Player player) {
 		return Container.stillValidBlockEntity(this, player);
-	}
-
-	@Override
-	public void startOpen(Player player) {
-	}
-
-	@Override
-	public void stopOpen(Player player) {
 	}
 
 	@Override
@@ -122,7 +109,9 @@ public class DragonShulkerBlockEntity extends BlockEntity implements Container, 
 
 	@Override
 	public void clearContent() {
-		items.clear();
+		for (int slot = 0; slot < items.size(); slot++) {
+			items.set(slot, ItemStack.EMPTY);
+		}
 		setChanged();
 	}
 

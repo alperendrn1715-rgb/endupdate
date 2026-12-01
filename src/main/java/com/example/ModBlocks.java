@@ -27,7 +27,7 @@ public final class ModBlocks {
 	}
 
 	public static final Block DRAGON_SHULKER = register("dragon_shulker", DragonShulkerBlock::new,
-			BlockBehaviour.Properties.of().strength(2.0f).sound(SoundType.SHULKER_BOX));
+			BlockBehaviour.Properties.of().strength(2.0f).sound(SoundType.STONE));
 
 	public static void initialize() {
 	}

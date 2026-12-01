@@ -1,6 +1,7 @@
 package com.example;
 
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -12,7 +13,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class DragonShulkerBlock extends BaseEntityBlock {
@@ -41,10 +41,10 @@ public class DragonShulkerBlock extends BaseEntityBlock {
 	@Override
 	public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
 		ItemStack drop = new ItemStack(this);
-		builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY)
-				.filter(DragonShulkerBlockEntity.class::isInstance)
-				.map(DragonShulkerBlockEntity.class::cast)
-				.ifPresent(blockEntity -> blockEntity.copyContentsTo(drop));
+		BlockEntity blockEntity = builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
+		if (blockEntity instanceof DragonShulkerBlockEntity dragonShulker) {
+			dragonShulker.copyContentsTo(drop);
+		}
 		return List.of(drop);
 	}
 }
